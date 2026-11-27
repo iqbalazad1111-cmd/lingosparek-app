@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LingoSpark — Simple English Learning App</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --secondary: #eef2ff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --error: #dc2626;
+      --error-bg: #fee2e2;
+      --border: #e2e8f0;
+      --radius: 16px;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 680px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand h1 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -0.5px;
+    }
+
+    .stats-bar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .stat-pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+
+    /* Controls Bar */
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .tabs {
+      display: flex;
+      background: var(--card);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      gap: 4px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .select-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    select {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      outline: none;
+    }
+
+    /* Flashcard Mode */
+    .flashcard-wrapper {
+      perspective: 1000px;
+      height: 320px;
+      margin-bottom: 20px;
+      cursor: pointer;
+    }
+
+    .flashcard {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+    }
+
+    .flashcard.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+    }
+
+    .badge {
+      position: absolute;
+      top: 18px;
+      left: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--secondary);
+      color: var(--primary);
+    }
+
+    .learned-badge {
+      position: absolute;
+      top: 18px;
+      right: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--success-bg);
+      color: var(--success);
+      display: none;
+    }
+
+    .learned-badge.visible {
+      display: inline-block;
+    }
+
+    .word-title {
+      font-size: 2.4rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .phonetic {
+      font-size: 1rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .speak-btn {
+      border: 1px solid var(--border);
+      background: var(--secondary);
+      color: var(--primary);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s;
+    }
+
+    .speak-btn:hover {
+      background: #e0e7ff;
+    }
+
+    .hint-text {
+      position: absolute;
+      bottom: 16px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .definition {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      color: var(--text);
+    }
+
+    .example {
+      font-size: 1rem;
+      color: var(--muted);
+      font-style: italic;
+      line-height: 1.5;
+      margin-bottom: 16px;
+      max-width: 90%;
+    }
+
+    .card-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn {
+      padding: 12px 20px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-outline {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-outline:hover {
+      background: #f8fafc;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-success {
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid #bbf7d0;
+    }
+
+    .btn-success.active {
+      background: var(--success);
+      color: #fff;
+    }
+
+    /* Quiz & Fill-in-the-Blank Panels */
+    .panel {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      padding: 32px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .question-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .question-prompt {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 22px;
+      line-height: 1.4;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 520px) {
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .option-btn {
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--card);
+      text-align: left;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--secondary);
+    }
+
+    .option-btn.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .option-btn.wrong {
+      border-color: var(--error);
+      background: var(--error-bg);
+      color: var(--error);
+    }
+
+    .feedback {
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .feedback.correct {
+      display: block;
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .feedback.wrong {
+      display: block;
+      background: var(--error-bg);
+      color: var(--error);
+    }
+
+    /* Fill in the blank input */
+    .blank-input-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .blank-input {
+      flex: 1;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      font-size: 1rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .blank-input:focus {
+      border-color: var(--primary);
+    }
+
+    .progress-text {
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header>
+      <div class="brand">
+        <span style="font-size: 1.75rem;">✨</span>
+        <h1>LingoSpark</h1>
+      </div>
+      <div class="stats-bar">
+        <div class="stat-pill">🔥 Streak: <span id="streak-count">0</span></div>
+        <div class="stat-pill">✅ Learned: <span id="learned-count">0</span>/<span id="total-count">0</span></div>
+      </div>
+    </header>
+
+    <div class="controls">
+      <div class="tabs">
+        <button class="tab-btn active" data-mode="flashcards">Flashcards</button>
+        <button class="tab-btn" data-mode="quiz">Quiz</button>
+        <button class="tab-btn" data-mode="practice">Fill Blank</button>
+      </div>
+
+      <div class="select-group">
+        <select id="category-select" aria-label="Select Category">
+          <option value="all">All Categories</option>
+          <option value="Everyday">Everyday</option>
+          <option value="Travel">Travel</option>
+          <option value="Business">Business</option>
+          <option value="Idioms">Idioms</option>
+        </select>
+
+        <select id="accent-select" aria-label="Select Accent">
+          <option value="en-GB">🇬🇧 UK Accent</option>
+          <option value="en-US">🇺🇸 US Accent</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- FLASHCARDS VIEW -->
+    <section id="flashcards-view">
+      <div class="flashcard-wrapper" id="flashcard-wrapper">
+        <div class="flashcard" id="flashcard">
+          <div class="card-face card-front">
+            <span class="badge" id="card-category">Everyday</span>
+            <span class="learned-badge" id="card-learned-badge">✓ Learned</span>
+            <div class="word-title" id="card-word">Resilient</div>
+            <div class="phonetic" id="card-phonetic">/rɪˈzɪliənt/</div>
+            <button class="speak-btn" id="speak-word-btn" type="button">🔊 Listen</button>
+            <span class="hint-text">Click card to flip</span>
+          </div>
+          <div class="card-face card-back">
+            <span class="badge" id="card-category-back">Everyday</span>
+            <div class="definition" id="card-definition">Able to recover quickly from difficulties</div>
+            <div class="example" id="card-example">"She is remarkably resilient after facing setbacks."</div>
+            <button class="speak-btn" id="speak-example-btn" type="button">🔊 Hear Sentence</button>
+            <span class="hint-text">Click card to flip back</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-actions">
+        <button class="btn btn-outline" id="prev-btn">← Previous</button>
+        <button class="btn btn-success" id="mark-learned-btn">Mark as Learned</button>
+        <button class="btn btn-primary" id="next-btn">Next →</button>
+      </div>
+      <div class="progress-text" id="card-counter">Card 1 of 12</div>
+    </section>
+
+    <!-- QUIZ VIEW -->
+    <section id="quiz-view" class="panel hidden">
+      <div class="question-header">
+        <span class="badge" style="position: static;" id="quiz-category">Everyday</span>
+        <button class="speak-btn" id="quiz-speak-btn" type="button">🔊 Pronounce</button>
+      </div>
+      <div class="question-prompt" id="quiz-question">What is the meaning of "Resilient"?</div>
+      <div class="options-grid" id="quiz-options"></div>
+      <div class="feedback" id="quiz-feedback"></div>
+      <button class="btn btn-primary hidden" id="quiz-next-btn" style="width: 100%;">Next Question →</button>
+    </section>
+
+    <!-- FILL IN THE BLANK VIEW -->
+    <section id="practice-view" class="panel hidden">
+      <div class="question-header">
+        <span class="badge" style="position: static;" id="practice-category">Everyday</span>
+        <button class="speak-btn" id="practice-hint-btn" type="button">💡 Show Hint</button>
+      </div>
+      <div class="question-prompt" id="practice-sentence">She is remarkably _____ after facing setbacks.</div>
+      <div class="blank-input-group">
+        <input type="text" class="blank-input" id="practice-input" placeholder="Type the missing word..." autocomplete="off" />
+        <button class="btn btn-primary" id="practice-check-btn">Check</button>
+      </div>
+      <div class="feedback" id="practice-feedback"></div>
+      <button class="btn btn-outline hidden" id="practice-next-btn" style="width: 100%;">Next Sentence →</button>
+    </section>
+  </div>
+
+  <script>
+    const VOCABULARY = [
+      {
+        word: "Resilient",
+        phonetic: "/rɪˈzɪliənt/",
+        category: "Everyday",
+        definition: "Able to recover quickly from difficulties",
+        example: "She is remarkably resilient after facing setbacks.",
+        blankSentence: "She is remarkably _____ after facing setbacks."
+      },
+      {
+        word: "Eloquent",
+        phonetic: "/ˈeləkwənt/",
+        category: "Everyday",
+        definition: "Fluent or persuasive in speaking or writing",
+        example: "He gave an eloquent speech at the ceremony.",
+        blankSentence: "He gave an _____ speech at the ceremony."
+      },
+      {
+        word: "Pragmatic",
+        phonetic: "/præɡˈmætɪk/",
+        category: "Business",
+        definition: "Dealing with things sensibly and realistically",
+        example: "We need a pragmatic approach to solve this budget issue.",
+        blankSentence: "We need a _____ approach to solve this budget issue."
+      },
+      {
+        word: "Collaborate",
+        phonetic: "/kəˈlæbəreɪt/",
+        category: "Business",
+        definition: "To work jointly with others on a project",
+        example: "Our teams will collaborate on the new product launch.",
+        blankSentence: "Our teams will _____ on the new product launch."
+      },
+      {
+        word: "Consensus",
+        phonetic: "/kənˈsensəs/",
+        category: "Business",
+        definition: "A general agreement among a group of people",
+        example: "The committee finally reached a consensus on the plan.",
+        blankSentence: "The committee finally reached a _____ on the plan."
+      },
+      {
+        word: "Itinerary",
+        phonetic: "/aɪˈtɪnərəri/",
+        category: "Travel",
+        definition: "A planned route or journey schedule",
+        example: "I checked our travel itinerary before heading to the airport.",
+        blankSentence: "I checked our travel _____ before heading to the airport."
+      },
+      {
+        word: "Scenic",
+        phonetic: "/ˈsiːnɪk/",
+        category: "Travel",
+        definition: "Providing views of impressive natural beauty",
+        example: "We took the scenic route along the coast.",
+        blankSentence: "We took the _____ route along the coast."
+      },
+      {
+        word: "Embark",
+        phonetic: "/ɪmˈbɑːk/",
+        category: "Travel",
+        definition: "To begin a journey, or board a ship or aircraft",
+        example: "They will embark on a three-week trip across Europe.",
+        blankSentence: "They will _____ on a three-week trip across Europe."
+      },
+      {
+        word: "Break the ice",
+        phonetic: "/breɪk ði aɪs/",
+        category: "Idioms",
+        definition: "To make people feel more comfortable in a social situation",
+        example: "Playing a quick game helped break the ice at the meeting.",
+        blankSentence: "Playing a quick game helped _____ at the meeting."
+      },
+      {
+        word: "Piece of cake",
+        phonetic: "/piːs əv keɪk/",
+        category: "Idioms",
+        definition: "Something that is very easy to do",
+        example: "After practising all week, the exam was a piece of cake.",
+        blankSentence: "After practising all week, the exam was a _____."
+      },
+      {
+        word: "Under the weather",
+        phonetic: "/ˈʌndə ðə ˈweðə/",
+        category: "Idioms",
+        definition: "Feeling slightly unwell or sick",
+        example: "I am feeling a bit under the weather today, so I will rest.",
+        blankSentence: "I am feeling a bit _____ today, so I will rest."
+      },
+      {
+        word: "Inevitable",
+        phonetic: "/ɪnˈevɪtəbl/",
+        category: "Everyday",
+        definition: "Certain to happen; unavoidable",
+        example: "With dark clouds gathering, rain seemed inevitable.",
+        blankSentence: "With dark clouds gathering, rain seemed _____."
+      }
+    ];
+
+    // State
+    let currentMode = "flashcards";
+    let currentCategory = "all";
+    let currentIndex = 0;
+    let streak = 0;
+    let learnedWords = JSON.parse(localStorage.getItem("lingospark_learned") || "[]");
+    let quizItem = null;
+    let practiceItem = null;
+
+    // DOM Elements
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    const categorySelect = document.getElementById("category-select");
+    const accentSelect = document.getElementById("accent-select");
+    const streakEl = document.getElementById("streak-count");
+    const learnedCountEl = document.getElementById("learned-count");
+    const totalCountEl = document.getElementById("total-count");
+
+    // Views
+    const flashcardsView = document.getElementById("flashcards-view");
+    const quizView = document.getElementById("quiz-view");
+    const practiceView = document.getElementById("practice-view");
+
+    // Flashcard Elements
+    const flashcard = document.getElementById("flashcard");
+    const cardCategory = document.getElementById("card-category");
+    const cardCategoryBack = document.getElementById("card-category-back");
+    const cardLearnedBadge = document.getElementById("card-learned-badge");
+    const cardWord = document.getElementById("card-word");
+    const cardPhonetic = document.getElementById("card-phonetic");
+    const cardDefinition = document.getElementById("card-definition");
+    const cardExample = document.getElementById("card-example");
+    const cardCounter = document.getElementById("card-counter");
+    const markLearnedBtn = document.getElementById("mark-learned-btn");
+
+    // Helpers
+    function getFilteredWords() {
+      if (currentCategory === "all") return VOCABULARY;
+      return VOCABULARY.filter(item => item.category === currentCategory);
+    }
+
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) {
+        alert("Sorry, your browser does not support text-to-speech.");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = accentSelect.value;
+      utterance.rate = 0.95;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function updateStats() {
+      streakEl.textContent = streak;
+      learnedCountEl.textContent = learnedWords.length;
+      totalCountEl.textContent = VOCABULARY.length;
+    }
+
+    // Flashcards Logic
+    function renderFlashcard() {
+      const list = getFilteredWords();
+      if (currentIndex >= list.length) currentIndex = 0;
+      if (currentIndex < 0) currentIndex = list.length - 1;
+
+      const item = list[currentIndex];
+      flashcard.classList.remove("flipped");
+
+      cardCategory.textContent = item.category;
+      cardCategoryBack.textContent = item.category;
+      cardWord.textContent = item.word;
+      cardPhonetic.textContent = item.phonetic;
+      cardDefinition.textContent = item.definition;
+      cardExample.textContent = `"${item.example}"`;
+      cardCounter.textContent = `Card ${currentIndex + 1} of ${list.length}`;
+
+      const isLearned = learnedWords.includes(item.word);
+      cardLearnedBadge.classList.toggle("visible", isLearned);
+      markLearnedBtn.classList.toggle("active", isLearned);
+      markLearnedBtn.textContent = isLearned ? "✓ Learned" : "Mark as Learned";
+    }
+
+    document.getElementById("flashcard-wrapper").addEventListener("click", (e) => {
+      if (e.target.closest(".speak-btn")) return;
+      flashcard.classList.toggle("flipped");
+    });
+
+    document.getElementById("speak-word-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const item = getFilteredWords()[currentIndex];
+      speakText(item.word);
+    });
+
+    document.getElementById("speak-example-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const item = getFilteredWords()[currentIndex];
+      speakText(item.example);
+    });
+
+    document.getElementById("prev-btn").addEventListener("click", () => {
+      currentIndex--;
+      renderFlashcard();
+    });
+
+    document.getElementById("next-btn").addEventListener("click", () => {
+      currentIndex++;
+      renderFlashcard();
+    });
+
+    markLearnedBtn.addEventListener("click", () => {
+      const item = getFilteredWords()[currentIndex];
+      if (learnedWords.includes(item.word)) {
+        learnedWords = learnedWords.filter(w => w !== item.word);
+      } else {
+        learnedWords.push(item.word);
+      }
+      localStorage.setItem("lingospark_learned", JSON.stringify(learnedWords));
+      updateStats();
+      renderFlashcard();
+    });
+
+    // Quiz Logic
+    function loadQuizQuestion() {
+      const list = getFilteredWords();
+      quizItem = list[Math.floor(Math.random() * list.length)];
+
+      document.getElementById("quiz-category").textContent = quizItem.category;
+      document.getElementById("quiz-question").textContent = `What is the meaning of "${quizItem.word}"?`;
+
+      const feedback = document.getElementById("quiz-feedback");
+      feedback.className = "feedback";
+      feedback.textContent = "";
+      document.getElementById("quiz-next-btn").classList.add("hidden");
+
+      const distractors = VOCABULARY
+        .filter(item => item.word !== quizItem.word)
+        .sort(() => 0.5 - Math.random())
+        .slice(0, 3);
+
+      const options = [quizItem, ...distractors].sort(() => 0.5 - Math.random());
+      const optionsContainer = document.getElementById("quiz-options");
+      optionsContainer.innerHTML = "";
+
+      options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.textContent = opt.definition;
+        btn.addEventListener("click", () => handleQuizAnswer(btn, opt.word === quizItem.word));
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    function handleQuizAnswer(selectedBtn, isCorrect) {
+      const allBtns = document.querySelectorAll("#quiz-options .option-btn");
+      allBtns.forEach(b => (b.disabled = true));
+
+      const feedback = document.getElementById("quiz-feedback");
+      if (isCorrect) {
+        selectedBtn.classList.add("correct");
+        streak++;
+        feedback.textContent = `Correct! "${quizItem.word}" — ${quizItem.example}`;
+        feedback.className = "feedback correct";
+      } else {
+        selectedBtn.classList.add("wrong");
+        streak = 0;
+        allBtns.forEach(b => {
+          if (b.textContent === quizItem.definition) b.classList.add("correct");
+        });
+        feedback.textContent = `Not quite. "${quizItem.word}" means: ${quizItem.definition}`;
+        feedback.className = "feedback wrong";
+      }
+
+      updateStats();
+      document.getElementById("quiz-next-btn").classList.remove("hidden");
+    }
+
+    document.getElementById("quiz-speak-btn").addEventListener("click", () => {
+      if (quizItem) speakText(quizItem.word);
+    });
+
+    document.getElementById("quiz-next-btn").addEventListener("click", loadQuizQuestion);
+
+    // Fill-in-the-Blank Logic
+    function loadPracticeQuestion() {
+      const list = getFilteredWords();
+      practiceItem = list[Math.floor(Math.random() * list.length)];
+
+      document.getElementById("practice-category").textContent = practiceItem.category;
+      document.getElementById("practice-sentence").textContent = practiceItem.blankSentence;
+
+      const input = document.getElementById("practice-input");
+      input.value = "";
+      input.disabled = false;
+      input.focus();
+
+      const feedback = document.getElementById("practice-feedback");
+      feedback.className = "feedback";
+      feedback.textContent = "";
+
+      document.getElementById("practice-check-btn").disabled = false;
+      document.getElementById("practice-next-btn").classList.add("hidden");
+    }
+
+    function checkPracticeAnswer() {
+      const input = document.getElementById("practice-input");
+      const userAnswer = input.value.trim().toLowerCase();
+      const correctAnswer = practiceItem.word.toLowerCase();
+      const feedback = document.getElementById("practice-feedback");
+
+      if (!userAnswer) return;
+
+      input.disabled = true;
+      document.getElementById("practice-check-btn").disabled = true;
+
+      if (userAnswer === correctAnswer) {
+        streak++;
+        feedback.textContent = `Spot on! "${practiceItem.example}"`;
+        feedback.className = "feedback correct";
+        speakText(practiceItem.example);
+      } else {
+        streak = 0;
+        feedback.textContent = `The missing word was "${practiceItem.word}". (${practiceItem.definition})`;
+        feedback.className = "feedback wrong";
+      }
+
+      updateStats();
+      document.getElementById("practice-next-btn").classList.remove("hidden");
+    }
+
+    document.getElementById("practice-check-btn").addEventListener("click", checkPracticeAnswer);
+    document.getElementById("practice-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") checkPracticeAnswer();
+    });
+
+    document.getElementById("practice-hint-btn").addEventListener("click", () => {
+      const feedback = document.getElementById("practice-feedback");
+      feedback.textContent = `Hint: ${practiceItem.definition} (starts with "${practiceItem.word[0]}")`;
+      feedback.className = "feedback correct";
+    });
+
+    document.getElementById("practice-next-btn").addEventListener("click", loadPracticeQuestion);
+
+    // Mode Switching
+    function switchMode(mode) {
+      currentMode = mode;
+      tabBtns.forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
+
+      flashcardsView.classList.toggle("hidden", mode !== "flashcards");
+      quizView.classList.toggle("hidden", mode !== "quiz");
+      practiceView.classList.toggle("hidden", mode !== "practice");
+
+      if (mode === "flashcards") renderFlashcard();
+      if (mode === "quiz") loadQuizQuestion();
+      if (mode === "practice") loadPracticeQuestion();
+    }
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener("click", () => switchMode(btn.dataset.mode));
+    });
+
+    categorySelect.addEventListener("change", (e) => {
+      currentCategory = e.target.value;
+      currentIndex = 0;
+      switchMode(currentMode);
+    });
+
+    // Init
+    updateStats();
+    renderFlashcard();
+  </script>
+</body>
+</html>
